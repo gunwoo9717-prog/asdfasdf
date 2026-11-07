@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Demo Card">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#eef1f3">
+<title>Demo Mobile Card</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#eef1f3;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  color:#111;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:env(safe-area-inset-top);
+  background:#fff;
+  z-index:1100;
+}
+.app{
+  width:100%;
+  max-width:393px;
+  height:100vh;
+  margin:0 auto;
+  background:#eef1f3;
+  overflow:hidden;
+}
+.header{
+  height:44px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:fixed;
+  top:env(safe-area-inset-top);
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:393px;
+  z-index:1000;
+}
+.back{
+  position:absolute;
+  left:20px;
+  font-size:30px;
+  font-weight:300;
+  line-height:1;
+}
+.menu{
+  position:absolute;
+  right:20px;
+  font-size:25px;
+  line-height:1;
+  cursor:pointer;
+}
+.title{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.tabs{
+  height:50px;
+  background:#fff;
+  display:flex;
+  align-items:flex-end;
+  padding-left:20px;
+  gap:28px;
+  border-bottom:1px solid #eee;
+  position:fixed;
+  top:calc(44px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:393px;
+  z-index:999;
+}
+.tab{
+  font-size:16px;
+  color:#999;
+  padding-bottom:8px;
+  border-bottom:3px solid transparent;
+  font-weight:500;
+}
+.tab.active{color:#111;border-bottom-color:#111}
+.screen{display:none;height:100vh;overflow-y:auto;padding:calc(114px + env(safe-area-inset-top)) 20px 10px;-webkit-overflow-scrolling:touch}
+.screen.active{display:block}
+.card{
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 20px rgba(0,0,0,.12);
+  position:relative;
+}
+.demo{
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:3;
+  background:#fff;
+  color:#fff;
+  border-radius:999px;
+  padding:4px 8px;
+  font-size:11px;
+  font-weight:800;
+}
+.card-inner{padding:30px 24px 0}
+.photo{
+  width:145px;
+  height:185px;
+  display:block;
+  margin:0 auto 28px;
+  object-fit:cover;
+  background:#f6f6f6;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+}
+.left{flex:1;min-width:0}
+.name{
+  font-size:22px;
+  line-height:1.15;
+  font-weight:800;
+  letter-spacing:-.8px;
+  margin-bottom:18px;
+  min-height:26px;
+}
+.birth,.num{
+  font-size:16px;
+  line-height:1.25;
+  font-weight:700;
+  letter-spacing:-.3px;
+  margin-bottom:4px;
+  min-height:20px;
+}
+.addr{
+  font-size:14px;
+  line-height:1.45;
+  color:#555;
+  font-weight:500;
+  letter-spacing:-.3px;
+  white-space:pre-line;
+  min-height:40px;
+}
+#qr{
+  width:125px;
+  height:125px;
+  flex:0 0 125px;
+}
+.issue{
+  font-size:14px;
+  color:#111;
+  margin-top:12px;
+  margin-bottom:5px;
+  min-height:18px;
+}
+.org{
+  font-size:14px;
+  color:#aaa;
+  min-height:18px;
+}
+.stack{position:relative;min-height:44px}
+.layer{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  font-size:14px;
+  line-height:1.45;
+  color:#555;
+  font-weight:500;
+  letter-spacing:-.3px;
+  white-space:pre-line;
+}
+.hidden{opacity:0;pointer-events:none}
+.toggle{
+  width:58px;
+  height:32px;
+  border-radius:999px;
+  background:#e8e8e8;
+  position:relative;
+  flex:0 0 58px;
+  margin-top:38px;
+  cursor:pointer;
+  transition:background .2s ease;
+}
+.toggle::after{
+  content:"";
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:#fff;
+  position:absolute;
+  top:3px;
+  left:3px;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+  transition:left .2s cubic-bezier(.4,0,.2,1);
+}
+.toggle.on{background:#1f1d23}
+.toggle.on::after{left:29px}
+.timer{margin-top:30px}
+.bar{
+  height:5px;
+  background:#ddd;
+  border-radius:999px;
+  overflow:hidden;
+}
+.progress{
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#8cb7ff,#633cff);
+  border-radius:999px;
+}
+.time{
+  margin-top:10px;
+  font-size:13px;
+  font-weight:500;
+}
+.time .label{color:#999}
+.time .value{color:#4f9bf7;font-weight:700}
+.bottom{
+  margin-top:30px;
+  width:100%;
+  height:55px;
+  background:#222;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  font-weight:500;
+  cursor:pointer;
+}
+.panel{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:#fff;
+  padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  overflow:auto;
+}
+.panel.active{display:block}
+.panel h3{margin:0 0 18px;font-size:20px}
+.panel button{
+  padding:11px 14px;
+  border:0;
+  border-radius:12px;
+  background:#111;
+  color:#fff;
+  margin:4px 6px 10px 0;
+  font-size:15px;
+}
+.panel button.gray{background:#ddd;color:#111}
+.panel label{display:block;margin-top:12px;font-weight:700}
+.panel input,.panel textarea{
+  width:100%;
+  padding:11px;
+  margin-top:6px;
+  border:1px solid #ddd;
+  border-radius:12px;
+  font-size:16px;
+  font-family:inherit;
+}
+.panel textarea{min-height:82px;resize:vertical}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div class="header">
+    <div class="back">←</div>
+    <div class="title">모바일신분증</div>
+    <div id="menuBtn" class="menu">☰</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">주민등록증</div>
+    <div class="tab">운전면허증</div>
+  </div>
+
+  <div id="menuPanel" class="panel">
+    <h3>수정 메뉴</h3>
+    <button id="openMainEdit">① 첫 화면 수정</button>
+    <button id="openDetailEdit">② 상세 화면 수정</button>
+    <button class="gray closePanel">닫기</button>
+  </div>
+
+  <div id="mainEdit" class="panel">
+    <h3>첫 화면 수정</h3>
+    <label>사진</label>
+    <input id="photoInput" type="file" accept="image/*">
+    <label>이름</label>
+    <input id="nameInput">
+    <label>생년월일</label>
+    <input id="birthInput">
+    <label>첫 화면 주소</label>
+    <textarea id="addrInput"></textarea>
+    <button id="saveMain">저장</button>
+    <button class="gray closePanel">닫기</button>
+  </div>
+
+  <div id="detailEdit" class="panel">
+    <h3>상세 화면 수정</h3>
+    <label>번호</label>
+    <input id="numInput">
+    <label>상세주소 표시용</label>
+    <textarea id="addrRealInput"></textarea>
+    <label>상세주소 가림용</label>
+    <textarea id="addrMaskInput"></textarea>
+    <label>발급일</label>
+    <input id="issueInput">
+    <label>발급기관</label>
+    <input id="orgInput">
+    <button id="saveDetail">저장</button>
+    <button class="gray closePanel">닫기</button>
+  </div>
+
+  <div id="mainScreen" class="screen active">
+    <div class="card">
+      <div class="demo">DEMO</div>
+      <div class="card-inner">
+        <img id="photo1" class="photo" alt="">
+        <div class="row">
+          <div class="left">
+            <div id="name1" class="name"></div>
+            <div id="birth1" class="birth"></div>
+            <div id="addr1" class="addr"></div>
+          </div>
+          <canvas id="qr"></canvas>
+        </div>
+        <div class="timer">
+          <div class="bar"><div id="bar1" class="progress"></div></div>
+          <div id="time1" class="time"></div>
+        </div>
+      </div>
+      <div id="toDetail" class="bottom">상세정보 표시</div>
+    </div>
+  </div>
+
+  <div id="detailScreen" class="screen">
+    <div class="card">
+      <div class="demo">DEMO</div>
+      <div class="card-inner">
+        <img id="photo2" class="photo" alt="">
+        <div class="row">
+          <div class="left">
+            <div id="name2" class="name"></div>
+            <div id="num2" class="num"></div>
+            <div class="stack">
+              <div id="addrReal" class="layer"></div>
+              <div id="addrMask" class="layer"></div>
+            </div>
+            <div id="issue2" class="issue"></div>
+            <div id="org2" class="org"></div>
+          </div>
+          <div id="toggle" class="toggle"></div>
+        </div>
+        <div class="timer">
+          <div class="bar"><div id="bar2" class="progress"></div></div>
+          <div id="time2" class="time"></div>
+        </div>
+      </div>
+      <div id="toMain" class="bottom">QR정보 표시</div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const $ = id => document.getElementById(id);
+  let masked = true;
+  const cycleMs = 30000;
+  const startMs = Date.now();
+
+  const el = {
+    menuBtn:$("menuBtn"), menuPanel:$("menuPanel"), mainEdit:$("mainEdit"), detailEdit:$("detailEdit"),
+    openMainEdit:$("openMainEdit"), openDetailEdit:$("openDetailEdit"), saveMain:$("saveMain"), saveDetail:$("saveDetail"),
+    mainScreen:$("mainScreen"), detailScreen:$("detailScreen"), toDetail:$("toDetail"), toMain:$("toMain"),
+    photo1:$("photo1"), photo2:$("photo2"), photoInput:$("photoInput"),
+    name1:$("name1"), name2:$("name2"), nameInput:$("nameInput"),
+    birth1:$("birth1"), birthInput:$("birthInput"), addr1:$("addr1"), addrInput:$("addrInput"),
+    num2:$("num2"), numInput:$("numInput"), addrReal:$("addrReal"), addrRealInput:$("addrRealInput"),
+    addrMask:$("addrMask"), addrMaskInput:$("addrMaskInput"), issue2:$("issue2"), issueInput:$("issueInput"),
+    org2:$("org2"), orgInput:$("orgInput"), toggle:$("toggle"), bar1:$("bar1"), bar2:$("bar2"),
+    time1:$("time1"), time2:$("time2"), qr:$("qr")
+  };
+
+  function getData(){
+    return {
+      photo:localStorage.getItem("photo") || "",
+      name:localStorage.getItem("name") || "",
+      birth:localStorage.getItem("birth") || "",
+      addr:localStorage.getItem("addr") || "",
+      num:localStorage.getItem("num") || "",
+      addrReal:localStorage.getItem("addrReal") || "",
+      addrMask:localStorage.getItem("addrMask") || "",
+      issue:localStorage.getItem("issue") || "",
+      org:localStorage.getItem("org") || ""
+    };
+  }
+
+  function maskNum(num){
+    const v = String(num || "");
+    if(!v) return "";
+    const p = v.split("-");
+    if(p.length >= 2) return p[0].trim() + " - •••••••";
+    return v.slice(0,6) + " - •••••••";
+  }
+
+  function render(){
+    const d = getData();
+    if(d.photo){ el.photo1.src = d.photo; el.photo2.src = d.photo; }
+    else{ el.photo1.removeAttribute("src"); el.photo2.removeAttribute("src"); }
+
+    el.name1.textContent = d.name;
+    el.name2.textContent = d.name;
+    el.birth1.textContent = d.birth;
+    el.addr1.textContent = d.addr;
+    el.addrReal.textContent = d.addrReal;
+    el.addrMask.textContent = d.addrMask;
+    el.issue2.textContent = d.issue;
+    el.org2.textContent = d.org;
+
+    if(masked){
+      el.num2.textContent = maskNum(d.num);
+      el.addrReal.classList.add("hidden");
+      el.addrMask.classList.remove("hidden");
+      el.toggle.classList.remove("on");
+    }else{
+      el.num2.textContent = d.num;
+      el.addrReal.classList.remove("hidden");
+      el.addrMask.classList.add("hidden");
+      el.toggle.classList.add("on");
+    }
+
+  }
+
+  function fillMainEdit(){
+    const d = getData();
+    el.nameInput.value = d.name;
+    el.birthInput.value = d.birth;
+    el.addrInput.value = d.addr;
+    el.photoInput.value = "";
+  }
+
+  function fillDetailEdit(){
+    const d = getData();
+    el.numInput.value = d.num;
+    el.addrRealInput.value = d.addrReal;
+    el.addrMaskInput.value = d.addrMask;
+    el.issueInput.value = d.issue;
+    el.orgInput.value = d.org;
+  }
+
+  function closePanels(){
+    el.menuPanel.classList.remove("active");
+    el.mainEdit.classList.remove("active");
+    el.detailEdit.classList.remove("active");
+  }
+
+  let headerTapCount = 0;
+  let headerTapTimer = null;
+  document.querySelector(".header").addEventListener("click", function(){
+    headerTapCount++;
+    if(headerTapTimer) clearTimeout(headerTapTimer);
+    headerTapTimer = setTimeout(function(){ headerTapCount = 0; }, 500);
+    if(headerTapCount >= 3){
+      headerTapCount = 0;
+      clearTimeout(headerTapTimer);
+      closePanels();
+      el.menuPanel.classList.add("active");
+    }
+  });
+  document.querySelectorAll(".closePanel").forEach(btn => btn.addEventListener("click", closePanels));
+  el.openMainEdit.addEventListener("click", function(){
+    closePanels();
+    fillMainEdit();
+    el.mainEdit.classList.add("active");
+  });
+
+  el.openDetailEdit.addEventListener("click", function(){
+    closePanels();
+    fillDetailEdit();
+    el.detailEdit.classList.add("active");
+  });
+
+  el.saveMain.addEventListener("click", function(){
+    localStorage.setItem("name", el.nameInput.value);
+    localStorage.setItem("birth", el.birthInput.value);
+    localStorage.setItem("addr", el.addrInput.value);
+    const file = el.photoInput.files[0];
+    if(file){
+      const reader = new FileReader();
+      reader.onload = e => { localStorage.setItem("photo", e.target.result); render(); };
+      reader.readAsDataURL(file);
+    }else render();
+    closePanels();
+  });
+
+  el.saveDetail.addEventListener("click", function(){
+    localStorage.setItem("num", el.numInput.value);
+    localStorage.setItem("addrReal", el.addrRealInput.value);
+    localStorage.setItem("addrMask", el.addrMaskInput.value);
+    localStorage.setItem("issue", el.issueInput.value);
+    localStorage.setItem("org", el.orgInput.value);
+    render();
+    closePanels();
+  });
+
+  el.toggle.addEventListener("click", function(){ masked = !masked; render(); });
+  el.toDetail.addEventListener("click", function(){ masked = true; render(); el.mainScreen.classList.remove("active"); el.detailScreen.classList.add("active"); });
+  el.toMain.addEventListener("click", function(){ el.detailScreen.classList.remove("active"); el.mainScreen.classList.add("active"); });
+
+  function timer(){
+    const elapsed = (Date.now() - startMs) % cycleMs;
+    const remain = cycleMs - elapsed;
+    const sec = Math.ceil(remain / 1000);
+    const pct = remain / cycleMs * 100;
+    const html = '<span class="label">남은시간 </span><span class="value">' + sec + '초</span>';
+    el.time1.innerHTML = html;
+    el.time2.innerHTML = html;
+    el.bar1.style.width = pct + "%";
+    el.bar2.style.width = pct + "%";
+    requestAnimationFrame(timer);
+  }
+
+  if(window.QRCode) QRCode.toCanvas(el.qr, "demo-qr", {width:125, margin:0});
+  render();
+  timer();
+});
+</script>
+</body>
+</html>
